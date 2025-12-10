@@ -1,0 +1,55 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv("Sample - Superstore.csv", encoding="latin1")
+
+
+df["Order Date"] = pd.to_datetime(df["Order Date"], errors="coerce")
+df["Ship Date"] = pd.to_datetime(df["Ship Date"], errors="coerce")
+
+
+print("===== SALES OVERVIEW =====")
+print("Total Sales:", df["Sales"].sum())
+print("Total Profit:", df["Profit"].sum())
+print("Average Discount:", df["Discount"].mean())
+
+
+category_sales = df.groupby("Category")["Sales"].sum().sort_values(ascending=False)
+plt.figure(figsize=(6,4))
+sns.barplot(x=category_sales.index, y=category_sales.values, hue=category_sales.index, 
+            palette="viridis", legend=False)
+plt.title("Sales by Category")
+plt.ylabel("Sales")
+plt.show()
+
+
+subcat_sales = df.groupby("Sub-Category")["Sales"].sum().sort_values(ascending=False)
+plt.figure(figsize=(10,6))
+sns.barplot(x=subcat_sales.index, y=subcat_sales.values, hue=subcat_sales.index,
+            palette="coolwarm", legend=False)
+plt.title("Sales by Sub-Category")
+plt.xticks(rotation=45)
+plt.ylabel("Sales")
+plt.show()
+
+
+region_sales = df.groupby("Region")["Sales"].sum().sort_values(ascending=False)
+plt.figure(figsize=(6,4))
+sns.barplot(x=region_sales.index, y=region_sales.values, hue=region_sales.index,
+            palette="magma", legend=False)
+plt.title("Sales by Region")
+plt.ylabel("Sales")
+plt.show()
+
+
+df["Month"] = df["Order Date"].dt.to_period("M")
+monthly_sales = df.groupby("Month")["Sales"].sum()
+plt.figure(figsize=(12,6))
+monthly_sales.plot(marker="o", color="b")
+plt.title("Monthly Sales Trend")
+plt.ylabel("Sales")
+plt.xlabel("Month")
+plt.xticks(rotation=45)
+plt.grid(True)
+plt.show()
